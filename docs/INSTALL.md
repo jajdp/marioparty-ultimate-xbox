@@ -117,12 +117,20 @@ The console has to be in **Developer Mode** ([how to turn it on](https://learn.m
 **It went well if** **Mario Party Ultimate** shows up in that list. If the console says there is no room, see
 [that section](#if-the-console-says-there-is-no-room).
 
-**The ROMs go separately**, and are uploaded only once. In the same portal, **File explorer** → **LocalAppData** → the folder that starts
-with `MarioPartyUltimate` → `LocalState`: upload there the three files in `C:\mpu\para-la-consola`, without changing their names.
+**The ROMs go separately**, and are uploaded only once:
+
+1. Open the game on the console. It does not have them yet, and it shows a page with the three games, each one with **Not found**. Go to **Exit**,
+   at the bottom right, and press **A**. ⚠ That first time is what creates its folder: until then the portal does not show it, and uploading fails.
+2. In the portal, **File explorer** → **LocalAppData** → the folder that starts with `MarioPartyUltimate` → `LocalState`. Upload there the three
+   files in `C:\mpu\para-la-consola` as they are, without changing their names and not inside a `.zip`.
+3. Open the game again.
+
+**It went well if** instead of that page the menu comes up, with **Party**, **Minigames** and **Online**.
 
 ## 8. Playing
 
-The first time it is opened it gets the backgrounds of the first game's boards ready, which takes less than a second, and shows the menu.
+The first time it is opened with the ROMs it gets the backgrounds of the first game's boards ready, which takes less than a second, and shows the
+menu.
 
 - **Party** starts a game: players, board —there are twenty, from the three games—, turns and rules. **Minigames** is for playing them one
   by one, all in a row or as a tournament.
@@ -130,8 +138,9 @@ The first time it is opened it gets the backgrounds of the first game's boards r
   theirs.
 - **How many frames per second** is at the top, in the middle. It goes away in the main menu, at the bottom right: **Show FPS and Delay**.
 - **The game saves itself** at the start of every turn, from the second one on. The five newest are kept, in **Load Game**.
-- **Leaving with the Xbox button:** the console closes the game after a while, which is what Developer Mode does. When you open it again, it
-  **goes back to the game by itself**, at the start of the last turn.
+- **Leaving with the Xbox button** stops the game. To go on where it was, press that button again and choose the game there: tried after ten minutes.
+  If you open it from Dev Home, or have opened another game, it starts again and **goes back to the party by itself**, at the start of the last
+  turn saved.
 - **Online**, with anybody who also has 1.0.5, be it on another Xbox, on Windows or on Linux: **Online** → **Host a Room**, and you give out the
   code that comes up; or you type the one you are given in **Room code**, and **Join**. To type, press **A** on the field: the console's
   keyboard comes up.
@@ -193,5 +202,6 @@ real package.
 | `FALTA Mario Party …` | That ROM is not in the folder, or it is from another region, or it has been altered |
 | The console rejects the package, or installs it and it is still the old one | The version did not go up: step 6 with a higher `-Version` |
 | The game is installed, and opening it does nothing | No profile is signed in on the console: it happens after every restart |
-| The game asks for the ROMs | They are not in `LocalState`, or their names were changed: the end of step 7 |
+| `LocalState` is not in the portal, or uploading the ROMs fails | The game has not been opened yet: its folder does not exist until then. The end of step 7 |
+| A game says **Not found** | Its ROM is not in `LocalState`, or its name was changed: the end of step 7 |
 | `Different game files`, in a room | Not everybody has 1.0.5 |

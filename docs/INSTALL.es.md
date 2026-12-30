@@ -118,13 +118,20 @@ La consola tiene que estar en **modo desarrollador** ([cómo se activa](https://
 **Ha ido bien si** **Mario Party Ultimate** aparece en esa lista. Si la consola dice que no hay sitio, mira
 [ese apartado](#si-la-consola-dice-que-no-hay-sitio).
 
-**Las ROM van aparte**, y se suben una sola vez. En el mismo portal, **File explorer** → **LocalAppData** → la carpeta que empieza por
-`MarioPartyUltimate` → `LocalState`: sube ahí los tres archivos de `C:\mpu\para-la-consola`, sin cambiarles el nombre.
+**Las ROM van aparte**, y se suben una sola vez:
+
+1. Abre el juego en la consola. Todavía no las tiene, y enseña una página con los tres juegos, cada uno con **Not found**. Ve a **Exit**, abajo a la
+   derecha, y pulsa **A**. ⚠ Esa primera vez es la que crea su carpeta: hasta entonces el portal no la enseña, y subir algo falla.
+2. En el portal, **File explorer** → **LocalAppData** → la carpeta que empieza por `MarioPartyUltimate` → `LocalState`. Sube ahí los tres archivos de
+   `C:\mpu\para-la-consola` tal cual, sin cambiarles el nombre ni meterlos en un `.zip`.
+3. Abre el juego otra vez.
+
+**Ha ido bien si** en vez de esa página sale el menú, con **Party**, **Minigames** y **Online**.
 
 ## 8. Jugar
 
-La primera vez que se abre, prepara los fondos de los tableros del primer juego, que tarda menos de un segundo, y enseña el menú. Está en
-inglés, que es el único idioma que tiene.
+La primera vez que se abre con las ROM, prepara los fondos de los tableros del primer juego, que tarda menos de un segundo, y enseña el menú. Está
+en inglés, que es el único idioma que tiene.
 
 - **Party** empieza una partida: jugadores, tablero —hay veinte, de los tres juegos—, turnos y reglas. **Minigames** es para jugarlos
   sueltos, todos seguidos o en torneo.
@@ -132,8 +139,8 @@ inglés, que es el único idioma que tiene.
   suyo.
 - **Cuántas imágenes por segundo** se ve arriba, en el centro. Se quita en el menú principal, abajo a la derecha: **Show FPS and Delay**.
 - **La partida se guarda sola** al empezar cada turno, desde el segundo. Se quedan las cinco más nuevas, en **Load Game**.
-- **Salir con el botón Xbox:** la consola cierra el juego al rato, que es lo que hace el modo desarrollador. Al abrirlo otra vez, **vuelve
-  solo a la partida**, al principio del último turno.
+- **Salir con el botón Xbox** detiene el juego. Para seguir donde estaba, pulsa otra vez ese botón y elige ahí el juego: probado a los diez minutos.
+  Si lo abres desde Dev Home, o has abierto otro juego, empieza de nuevo y **vuelve solo a la partida**, al principio del último turno guardado.
 - **En línea**, con quien tenga también la 1.0.5, sea en otra Xbox, en Windows o en Linux: **Online** → **Host a Room**, y pasas el código que
   sale; o escribes el que te den en **Room code**, y **Join**. Para escribir, pulsa **A** sobre el campo: sale el teclado de la consola.
 
@@ -194,5 +201,6 @@ paquete de verdad.
 | `FALTA Mario Party …` | Esa ROM no está en la carpeta, o es de otra región o está retocada |
 | La consola rechaza el paquete, o lo instala y sigue siendo el de antes | La versión no ha subido: el paso 6 con un `-Version` más alto |
 | El juego está instalado, y al abrirlo no hace nada | No hay ningún perfil iniciado en la consola: pasa después de cada reinicio |
-| El juego pide las ROM | No están en `LocalState`, o se cambió su nombre: el final del paso 7 |
+| En el portal no está `LocalState`, o falla al subir las ROM | El juego aún no se ha abierto: su carpeta no existe hasta entonces. El final del paso 7 |
+| Un juego dice **Not found** | Su ROM no está en `LocalState`, o se cambió su nombre: el final del paso 7 |
 | `Different game files`, en una sala | No todos tienen la 1.0.5 |

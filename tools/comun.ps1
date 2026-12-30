@@ -11,6 +11,9 @@
 #   <raíz>\paquetes\             lo que se instala en la consola: lo deja empaquetar.ps1
 #   <raíz>\registros\            todo lo que dice cada paso
 $ErrorActionPreference = 'Stop'
+# Si se abre desde PowerShell 7 con otro programa en medio, como cmd o Git Bash, la PowerShell de Windows hereda la lista de módulos de la 7
+# y se queda sin Get-FileHash, entre otras.
+if ($PSVersionTable.PSVersion.Major -lt 6) { $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine') }
 (Get-Process -Id $PID).PriorityClass = 'BelowNormal'       # compila con todos los núcleos sin estorbar a lo demás
 
 $repo      = Split-Path -Parent $PSScriptRoot

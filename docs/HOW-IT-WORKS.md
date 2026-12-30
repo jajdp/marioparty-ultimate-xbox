@@ -108,9 +108,10 @@ What this version does not do is look for new versions: on the console, only the
 
 ## Going back to where you were, and starting again
 
-Developer Mode ends the game a while after going out to the home screen. When it is opened, the console says how it ended the time before: if the
-console closed it, and there was a party under way, the game loads it and goes on from the start of the last turn saved. If the player closed it from
-the guide, it starts at the menu. SDL does not pass that notice on, as it comes before SDL does, and so `src/main.cpp` stands in front to hear it.
+Leaving with the Xbox button stops the game, and coming back to it from the guide goes on where it was. The console ends it when another game is
+opened, or this same one from Dev Home. When it is opened again, the console says how it ended the time before: if the console closed it, and there
+was a party under way, the game loads it and goes on from the start of the last turn saved. If the player closed it from the guide, it starts at the
+menu. SDL does not pass that notice on, as it comes before SDL does, and so `src/main.cpp` stands in front to hear it.
 
 **Restart Now**, on the ROMs page, needs the game to close and open again. A program on the console cannot open itself: the system is asked to do
 it. As the system then says, too, that it was the one that closed it, the request carries a mark, so as not to take it for the case above.
@@ -167,11 +168,12 @@ the same one that was tested before on both consoles: in the linker's maps, its 
 | The 156 minigames for several players | One after another, without the game ever closing: the 98 of *Mario Party* and *Mario Party 2* on the Series X, and the 58 of *Mario Party 3* on the Series S, these with the package before this one, which differs only in the antialiasing |
 | The 32 for one player | All of them seen on the Series S, with a script pressing **A** now and then, without the game ever closing |
 | Parties | Eleven minutes on a board of each game, on both consoles, with their minigames; and on the Series S, also, a short party of each game through to the final table |
-| The first start | Without the ROMs: it shows the page that asks for them, and **Choose ROM** opens the console's own picker |
+| The first start | Without the ROMs: it shows the page that asks for them, and **Choose ROM** opens the console's own picker. Until it is opened once, there is no folder to upload them to; with the three in their place and opened again, the menu |
 | The lines the antialiasing used to leave ([further up](#the-antialiasing)) | None in 529 photos at 1080p, of 98 minigames and of three boards |
 | The menus | 17 pages |
 | Typing | Pressing **A** on the field brings up the console's keyboard, and what is typed stays |
-| Going back to the party | Closed from the portal, which for the game is the same as the console closing it: it goes on from the last turn. With **Restart Now**, the menu |
+| Leaving with the Xbox button | In the middle of a party, and back from the guide after ten minutes: it goes on where it was |
+| Going back to the party | Closed from the portal, which for the game is the same as the console closing it, and also opened the way Dev Home does while it was stopped: it goes on from the last turn. With **Restart Now**, the menu |
 | Online | Against a PC, inside one home network: [further up](#playing-online) |
 | Updating | A package with a higher version, installed on top: the ROMs, the saves and the settings stay |
 

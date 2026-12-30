@@ -55,7 +55,7 @@ Esto es lo que costó tiempo. La receta ya se ocupa de todo:
 | 5 | Una escena para el juego 200 segundos | Unas texturas pedían un sombreador enorme. Se dibujan con el que sirve para todo |
 | 6 | Motas, rayitas y líneas oscuras en las juntas de los dibujos | El suavizado de bordes mira dos puntos de cada píxel, y el segundo caía más lejos del centro de lo que mira la consola: a ratos no lo pintaba nadie. Ahora caben los dos |
 | 7 | No responde ningún mando | El SDL2 de la consola no tiene vibración, y pedirla apaga también los mandos |
-| 8 | La consola cierra el juego al salir a la pantalla de inicio, y se pierde la partida | Al abrirlo otra vez sigue por el último turno guardado |
+| 8 | La consola cierra el juego al abrir otro, y se pierde la partida | Al abrirlo otra vez sigue por el último turno guardado |
 | 9 | Cambiar de ROM pide volver a empezar, y el juego se queda cerrado | Un programa de la consola no puede abrirse a sí mismo: se le pide al sistema |
 | 10 | Al jugar por internet, los de PC son «otra versión» | El juego compara sus correcciones compiladas. Con el mismo compilador que usa su autor salen iguales, byte a byte |
 | 11 | En los menús no se puede escribir, ni el código de una sala ni un nombre | El juego nunca pide el teclado de la consola. Ahora sale al pulsar **A** sobre el campo, y también vale un teclado USB |

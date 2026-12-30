@@ -55,7 +55,7 @@ This is what took the time. The recipe already takes care of all of it:
 | 5 | One scene stops the game for 200 seconds | Some textures asked for a huge shader. They are drawn with the ordinary one |
 | 6 | Specks, dashes and dark lines at the seams of what is drawn | The antialiasing looks at two points of each pixel, and the second one was farther from the center than the console looks: at times nothing painted it. Now both fit |
 | 7 | No controller answers | The console's SDL2 has no rumble, and asking for it turns the controllers off too |
-| 8 | The console closes the game when you go to the home screen, and the party is lost | When you open it again, it goes on from the last turn saved |
+| 8 | The console closes the game when you open another one, and the party is lost | When you open it again, it goes on from the last turn saved |
 | 9 | Changing a ROM asks to start again, and the game stays closed | A program on the console cannot open itself: the system is asked to |
 | 10 | Playing online, the ones on a PC are “another version” | The game compares its corrections once compiled. With the same compiler its author uses they come out the same, byte by byte |
 | 11 | Nothing can be typed in the menus, neither a room's code nor a name | The game never asks for the console's keyboard. Now it comes up when you press **A** on the field, and a USB keyboard works too |

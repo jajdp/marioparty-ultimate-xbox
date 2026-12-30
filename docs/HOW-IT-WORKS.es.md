@@ -106,9 +106,10 @@ Lo que esta versión no hace es buscar versiones nuevas: en la consola solo el s
 
 ## Volver a donde estabas, y volver a empezar
 
-El modo desarrollador termina el juego un rato después de salir a la pantalla de inicio. Al abrirlo, la consola dice cómo acabó la vez anterior: si
-la cerró ella, y había una partida en marcha, el juego la carga y sigue por el principio del último turno guardado. Si lo cerró el jugador desde la
-guía, empieza por el menú. SDL no pasa ese aviso, que le llega antes de arrancar, y por eso `src/main.cpp` se pone delante para oírlo.
+Salir con el botón Xbox detiene el juego, y al volver a él desde la guía sigue donde estaba. La consola lo termina cuando se abre otro juego, o este
+mismo desde Dev Home. Al abrirlo de nuevo, dice cómo acabó la vez anterior: si lo cerró ella, y había una partida en marcha, el juego la carga y
+sigue por el principio del último turno guardado. Si lo cerró el jugador desde la guía, empieza por el menú. SDL no pasa ese aviso, que le llega
+antes de arrancar, y por eso `src/main.cpp` se pone delante para oírlo.
 
 **Restart Now**, en la página de las ROM, necesita que el juego se cierre y se abra. Un programa de la consola no puede abrirse a sí mismo: se le pide
 al sistema. Como también entonces dice que lo cerró él, la petición lleva una marca, para no confundirlo con lo de arriba.
@@ -164,11 +165,12 @@ dos consolas: en los mapas del enlazador, sus 45.094 símbolos de código tienen
 | Los 156 minijuegos de varios jugadores | Uno detrás de otro, sin que el juego se cerrara: los 98 de *Mario Party* y *Mario Party 2* en la Series X, y los 58 de *Mario Party 3* en la Series S, estos con el paquete de antes, que solo se distingue en el suavizado |
 | Los 32 de un solo jugador | Todos vistos en la Series S, con un guion que pulsaba **A** de vez en cuando, sin que el juego se cerrara |
 | Partidas | Once minutos en un tablero de cada juego, en las dos consolas, con sus minijuegos; y en la Series S, además, una partida corta de cada juego hasta la tabla final |
-| El primer arranque | Sin las ROM: enseña la página que las pide, y **Choose ROM** abre el selector de la consola |
+| El primer arranque | Sin las ROM: enseña la página que las pide, y **Choose ROM** abre el selector de la consola. Hasta que no se abre una vez no hay carpeta donde subirlas; con las tres en su sitio y abierto de nuevo, el menú |
 | Las rayas que dejaba el suavizado ([más arriba](#el-suavizado-de-bordes)) | Ninguna en 529 fotos a 1080p, de 98 minijuegos y de tres tableros |
 | Los menús | 17 páginas |
 | Escribir | Al pulsar **A** sobre el campo sale el teclado de la consola, y lo escrito se queda |
-| Volver a la partida | Cerrado desde el portal, que para el juego es lo mismo que si lo cierra la consola: sigue por el último turno. Con **Restart Now**, el menú |
+| Salir con el botón Xbox | A mitad de una partida, y de vuelta desde la guía a los diez minutos: sigue donde estaba |
+| Volver a la partida | Cerrado desde el portal, que para el juego es lo mismo que si lo cierra la consola, y también abierto como lo abre Dev Home mientras estaba detenido: sigue por el último turno. Con **Restart Now**, el menú |
 | En línea | Contra un PC, dentro de casa: [más arriba](#jugar-por-internet) |
 | Actualizar | Un paquete con la versión más alta, instalado encima: las ROM, las partidas y los ajustes se quedan |
 
