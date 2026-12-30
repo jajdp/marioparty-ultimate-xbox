@@ -1,0 +1,485 @@
+Mario Party Ultimate for the Xbox Series: the game's own code.
+
+Everything is behind _UWP or UWP_BUILD, so a build for the PC stays as it was.
+
+- src/CMakeLists.txt: static libraries instead of a program. tools/construir.py links them with the package's own main.cpp.
+- src/src/main/main.cpp: main() has another name, for that main.cpp to call it; SDL2 without haptics, which the console's build
+  does not have and which would take the controllers down with it; and starting again through the system, because an app
+  cannot start a program.
+- src/src/game/ultimate_handoff.cpp: no helper programs. Mario Party 1's boards' pictures are made here (src/mp1_backgrounds.cpp).
+- src/src/game/ultimate_roms.cpp: the ROMs are also looked for in LocalState, and one chosen in the game is copied there.
+- src/src/game/ultimate_ui.cpp: the console ends a game it leaves in the background, so it goes back to the party being played.
+- src/src/game/ultimate_settings.inl: no button to open a folder in the Explorer.
+- src/src/game/ultimate_room.inl: no buttons to copy or paste a room's code, which an app cannot do.
+- src/src/game/ultimate_stats.inl: the frames per second are shown from the start.
+- src/src/game/ultimate_update.cpp: it does not look for new versions: only the console can change an app's files. (MPU_NO_UPDATES
+  turns it off in a PC build too.)
+- src/src/game/ultimate_gamecube.cpp, ultimate_switch2.cpp: out, they need WinUSB.
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5c53d93..4803a1a 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -24,6 +24,13 @@ if (WIN32)
+     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR")
+ endif()
+ 
++# Xbox Series: static libraries, which the recipe links into the app (its tools/construir.py). _UWP is what turns the code to
++# the console.
++option(UWP_BUILD "Static libraries for the Xbox's app package, and no program" OFF)
++if (UWP_BUILD)
++    add_compile_definitions(_UWP)
++endif()
++
+ if (APPLE)
+     enable_language(OBJC OBJCXX)
+ endif()
+@@ -290,7 +297,15 @@ if (MP_PATCHES)
+     endif() # MP_READY
+ endif()
+ 
+-add_executable(MarioParty3Recompiled)
++if (UWP_BUILD)
++    add_library(MarioParty3Recompiled STATIC)
++    # Mario Party 1's backgrounds, which no helper program can make there (mp1_hvq.c: tools/gen_mp1_hvq.py).
++    target_sources(MarioParty3Recompiled PRIVATE
++        ${CMAKE_SOURCE_DIR}/src/game/mp1_backgrounds.cpp
++        ${CMAKE_SOURCE_DIR}/src/game/mp1_hvq.c)
++else()
++    add_executable(MarioParty3Recompiled)
++endif()
+ # Mario Party Ultimate: its own name, window title and config/saves folder, so it never touches Mario Party 3's.
+ set_target_properties(MarioParty3Recompiled PROPERTIES OUTPUT_NAME MarioPartyUltimate)
+ target_compile_definitions(MarioParty3Recompiled PRIVATE MP_PROGRAM_ID="MarioPartyUltimate" MP_PROGRAM_NAME="Mario Party Ultimate")
+@@ -437,6 +452,10 @@ if (WIN32)
+     if (NOT EXISTS "${MPU_SDL2_DLL}")
+         set(MPU_SDL2_DLL "${sdl2_SOURCE_DIR}/lib/x64/SDL2.dll")
+     endif()
++    add_compile_definitions(NOMINMAX)
++endif()
++
++if (WIN32 AND NOT UWP_BUILD)
+     add_custom_command(TARGET MarioParty3Recompiled POST_BUILD
+         COMMAND ${CMAKE_COMMAND} -E copy_if_different
+             "${MPU_SDL2_DLL}"
+@@ -457,7 +476,6 @@ if (WIN32)
+ 
+     target_sources(MarioParty3Recompiled PRIVATE ${CMAKE_SOURCE_DIR}/icons/app.rc)
+     target_link_libraries(MarioParty3Recompiled PRIVATE SDL2 Winmm.lib winusb.lib cfgmgr32.lib hid.lib)
+-    add_compile_definitions(NOMINMAX)
+ endif()
+ 
+ if (APPLE)
+diff --git a/src/src/game/ultimate_gamecube.cpp b/src/src/game/ultimate_gamecube.cpp
+index 9e6574c..20f60d7 100644
+--- a/src/src/game/ultimate_gamecube.cpp
++++ b/src/src/game/ultimate_gamecube.cpp
+@@ -12,7 +12,7 @@
+ // GameCube's A, B, Z, L, R, START, D-pad and C-stick are the Nintendo 64's of the same names; X and Y are C Right and C Left.
+ #include "ultimate_gamecube.h"
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) || defined(_UWP) // (an Xbox app has no WinUSB)
+ void mpu_gamecube::start() {}
+ void mpu_gamecube::update() {}
+ void mpu_gamecube::stop() {}
+diff --git a/src/src/game/ultimate_handoff.cpp b/src/src/game/ultimate_handoff.cpp
+index 8ee25cc..850437a 100644
+--- a/src/src/game/ultimate_handoff.cpp
++++ b/src/src/game/ultimate_handoff.cpp
+@@ -31,6 +31,7 @@
+ #include "recompui/renderer.h"
+ #include "librecomp/config.hpp"
+ #include "recompui/config.h"
++#include "util/file.h"
+ #include "recompinput/recompinput.h"
+ #include "recompinput/players.h"
+ 
+@@ -41,6 +42,9 @@
+ #include <SDL.h>
+ #include <SDL_syswm.h>
+ extern SDL_Window* window;
++#ifndef _UWP
++#define MPU_HELPERS // an Xbox app can't start another program
++#endif
+ #endif
+ 
+ namespace fs = std::filesystem;
+@@ -66,7 +70,7 @@ namespace {
+ #endif
+     }
+ 
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     HWND main_hwnd() {
+         SDL_SysWMinfo info;
+         SDL_VERSION(&info.version);
+@@ -256,11 +260,11 @@ extern int mpu_costumes[8]; // ultimate_roms.cpp
+ 
+ // Both helpers, as the title first shows (ultimate_ui.cpp, on the game's thread as mpu_foreign_minigame is). What an earlier
+ // run asked for is gone first: a helper plays the request it finds.
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+ static std::ofstream engine_sounds[3]; // what mpu_engine_sound writes, by game
+ #endif
+ void mpu_helpers_start() {
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     static bool started = false;
+     if (started) return;
+     started = true;
+@@ -276,7 +280,7 @@ void mpu_helpers_start() {
+ #endif
+ }
+ 
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+ void mpu_match_helpers_stop() {
+     if (netplay::Session* s = mp_netplay::session()) s->set_tunnel({});
+     tunnel.reset();
+@@ -359,7 +363,7 @@ void mpu_match_helpers_start() {}
+ extern "C" void mpu_engine_sound(uint8_t* rdram, recomp_context* ctx) {
+     const int what = _arg<0, s32>(rdram, ctx), game = what & 0xFF;
+     int done = 0;
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     if ((game == 1 || game == 2) && engine_sounds[game].is_open() && helper_alive(helpers[game])) {
+         const long long now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+         engine_sounds[game] << now << ' ' << (what >> 8) << ' ' << _arg<1, s32>(rdram, ctx) << ' ' << _arg<2, s32>(rdram, ctx) << ' ' << _arg<3, s32>(rdram, ctx) << '\n' << std::flush;
+@@ -422,17 +426,17 @@ extern "C" void mpu_foreign_minigame(uint8_t* rdram, recomp_context* ctx) {
+     const int request_words = (int32_t)MEM_W(0, req) >= 1200 ? 26 + 24 : 26;
+     const int result_words = event ? 9 + 29 : 9;
+     std::string rom = mpu_rom_path(game);
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     fs::path helper = helper_exe(game);
+ #else
+-    fs::path helper; // (the minigames play in this program: Linux has no helpers for them)
++    fs::path helper; // (the minigames play in this program: Linux and the Xbox have no helpers for them)
+ #endif
+     if (rom.empty() || !fs::exists(helper)) {
+         fprintf(stderr, "[ultimate] foreign minigame: no %s or no MP%d ROM\n", helper.string().c_str(), game);
+         return;
+     }
+     const bool match = mpu_online(); // (the match's own helper, in step with the others')
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     fs::path dir = helper.parent_path() / (match ? kMatchFolder : "handoff");
+ #else
+     fs::path dir = helper.parent_path() / "handoff";
+@@ -473,7 +477,7 @@ extern "C" void mpu_foreign_minigame(uint8_t* rdram, recomp_context* ctx) {
+     fs::rename(dir / "request.tmp", dir / "request.txt", ec);
+ 
+     std::string line;
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+     Helper& h = match ? match_helpers[game] : helpers[game];
+     if (match ? !helper_alive(h) : !ensure_helper(game)) {
+         if (match) mpu_online_lost("The connection was lost in a minigame.");
+@@ -605,7 +609,7 @@ extern "C" void mpu_foreign_minigame(uint8_t* rdram, recomp_context* ctx) {
+         if (match) mpu_online_lost("A player left the match.");
+         mpu_request_reset();
+         for (const char* f : { "request.txt", "started.txt", "result.txt", "window.txt" }) fs::remove(dir / f, ec); // (the next helper would play it again)
+-#ifdef _WIN32
++#ifdef MPU_HELPERS
+         if (!match) ensure_helper(game);
+ #endif
+         if (event) return;
+@@ -635,6 +639,16 @@ extern "C" void mpu_foreign_minigame(uint8_t* rdram, recomp_context* ctx) {
+ // MP1's board backgrounds for ultimate_roms.cpp: <program>/mp1/mp1_backgrounds2.bin, made once by the MP1 helper
+ // (--ultimate-dump-backgrounds, engines/mp1 patches/ultimate_helper.c), off-screen. Returns the file, empty if it
+ // isn't there and couldn't be made.
++#ifdef _UWP
++// On the Xbox the program makes it itself (mp1_backgrounds.cpp), in the app's own folder: the package's is read-only.
++bool mpu_make_mp1_backgrounds(const fs::path& rom_path, const fs::path& out);
++fs::path mpu_mp1_backgrounds(const std::string& rom) {
++    const fs::path out = recompui::file::get_app_folder_path() / "mp1_backgrounds2.bin";
++    std::error_code ec;
++    if (!rom.empty() && !fs::exists(out, ec)) mpu_make_mp1_backgrounds(rom, out);
++    return fs::exists(out, ec) ? out : fs::path();
++}
++#else
+ fs::path mpu_mp1_backgrounds(const std::string& rom) {
+     fs::path dir = program_dir() / "mp1";
+     fs::path out = dir / "mp1_backgrounds2.bin"; // (the first ones, mp1_backgrounds.bin, had the boards only)
+@@ -675,6 +689,7 @@ fs::path mpu_mp1_backgrounds(const std::string& rom) {
+ #endif
+     return fs::exists(out, ec) ? out : fs::path();
+ }
++#endif
+ 
+ // The program's own folder (ultimate_roms.cpp: the sounds beside it).
+ std::filesystem::path mpu_program_dir() { return program_dir(); }
+diff --git a/src/src/game/ultimate_roms.cpp b/src/src/game/ultimate_roms.cpp
+index 2db647b..2ea237f 100644
+--- a/src/src/game/ultimate_roms.cpp
++++ b/src/src/game/ultimate_roms.cpp
+@@ -141,6 +141,9 @@ namespace {
+         fs::path exe_dir = fs::current_path(ec);
+         c.push_back(exe_dir / file);
+         c.push_back(exe_dir / "roms" / file);
++#ifdef _UWP
++        c.push_back(recompui::file::get_app_folder_path() / file); // (LocalState, which the Device Portal shows)
++#endif
+         if (const char* local = getenv("LOCALAPPDATA")) {
+             c.push_back(fs::path(local) / "MarioPartyUltimate" / file);
+             c.push_back(fs::path(local) / recomp_folder / stored);
+@@ -205,6 +208,22 @@ bool mpu_choose_rom(int game, const fs::path& file) {
+         return false;
+     }
+     std::error_code ec;
++#ifdef _UWP
++    // An Xbox app may not read there the next time, or the drive is gone: the ROM is copied into its own folder.
++    {
++        std::vector<uint8_t> rom;
++        bool named = false;
++        if (!rom_problem(file, game, rom, named).empty()) return false;
++        const fs::path kept = recompui::file::get_app_folder_path() / (game == 2 ? "marioparty2.us.z64" : "marioparty.us.z64");
++        fs::path half = kept;
++        half += ".part";
++        std::ofstream(half, std::ios::binary | std::ios::trunc).write(reinterpret_cast<const char*>(rom.data()), std::streamsize(rom.size()));
++        if (fs::file_size(half, ec) != rom.size()) return false;
++        fs::rename(half, kept, ec);
++        known[game] = -1;
++        return !ec;
++    }
++#endif
+     const std::u8string at = fs::absolute(file, ec).u8string();
+     const std::string line(at.begin(), at.end());
+     std::vector<std::string> all = lines_of(rom_list());
+diff --git a/src/src/game/ultimate_room.inl b/src/src/game/ultimate_room.inl
+index f7620ad..e70b10f 100644
+--- a/src/src/game/ultimate_room.inl
++++ b/src/src/game/ultimate_room.inl
+@@ -387,7 +387,11 @@ namespace online {
+         refresh_delay();
+         const bool hide = streamer == 1 && !code_shown;
+         room_code->set_text(!h ? std::string("ONLINE ROOM") : hide ? std::string("ROOM CODE HIDDEN") : "ROOM CODE  " + code);
++#ifdef _UWP // (an Xbox app has nowhere to copy it to)
++        copy_button->set_display(Display::None);
++#else
+         copy_button->set_display(h ? Display::Flex : Display::None);
++#endif
+         show_button->set_display(h && streamer == 1 ? Display::Flex : Display::None);
+         show_button->set_text(hide ? "Show Code" : "Hide Code");
+         const int mine = my_port();
+@@ -740,6 +744,7 @@ namespace online {
+         code_row = flex(home_page, FlexDirection::Row, 12, NavigationType::Horizontal);
+         code_row->set_align_items(AlignItems::Center);
+         for (int k = 0; k < 2; k++) std::tie(code_box[k], code_in[k]) = field(code_row, "Room code", "", k == 0); // (Streamer Mode's shows dots)
++#ifndef _UWP // (an Xbox app has nowhere to paste from: it would only empty the code)
+         btn(code_row, "Paste", [](int) {
+             if (char* t = SDL_GetClipboardText()) {
+                 std::string text = online::plain(t, 24);
+@@ -747,6 +752,7 @@ namespace online {
+                 for (TextInput* in : code_in) in->set_text(text);
+             }
+         }, 0, ButtonStyle::Secondary);
++#endif
+         join_button = btn(code_row, "Join", [](int) {
+             const std::string typed = code_in[streamer == 1]->get_text();
+             netplay::RoomSecret s;
+diff --git a/src/src/game/ultimate_settings.inl b/src/src/game/ultimate_settings.inl
+index 9d33569..1a5720c 100644
+--- a/src/src/game/ultimate_settings.inl
++++ b/src/src/game/ultimate_settings.inl
+@@ -470,6 +470,9 @@ namespace settings {
+             costumes_b = ctx.create_element<Button>(r, "", ButtonStyle::Tertiary, ButtonSize::Medium);
+             costumes_b->set_width(150, Unit::Dp);
+             costumes_b->add_pressed_callback([]() { menu_read(); new_costumes = !new_costumes; menu_keep(); edit([]() { refresh_mods(); }); });
++#ifdef _UWP
++            first[Mods] = costumes_b;
++#endif
+         } else {
+             ctx.create_element<Label>(p, "Waluigi and Daisy Costumes need Mario Party 2's ROM: choose it in Game ROMs.", LabelStyle::Normal);
+         }
+@@ -486,12 +489,14 @@ namespace settings {
+             b->add_pressed_callback([id]() { recomp::mods::enable_mod(id, !recomp::mods::is_mod_enabled(id)); edit([]() { refresh_mods(); }); });
+             mods.push_back({ id, b });
+         }
++#ifndef _UWP // (the Xbox has no Explorer to open a folder in: the Device Portal puts the mods there)
+         Button* folder = first[Mods] = ctx.create_element<Button>(p, "Open Mods Folder", ButtonStyle::Secondary);
+         folder->set_width(560, Unit::Dp);
+         folder->add_pressed_callback([]() {
+             const std::u8string at = recomp::mods::get_mods_directory().generic_u8string();
+             SDL_OpenURL(("file:///" + std::string(at.begin(), at.end())).c_str());
+         });
++#endif
+         if (playing) {
+             Button* b = ctx.create_element<Button>(p, "Restart to Change Mods", ButtonStyle::Secondary);
+             b->set_width(560, Unit::Dp);
+diff --git a/src/src/game/ultimate_stats.inl b/src/src/game/ultimate_stats.inl
+index 3b587ce..970b7b9 100644
+--- a/src/src/game/ultimate_stats.inl
++++ b/src/src/game/ultimate_stats.inl
+@@ -1,7 +1,11 @@
+ // The frames shown a second, and in a match rollback's delay, at the top of the picture in the middle (part of
+ // ultimate_ui.cpp): the title's "Show FPS and Delay" box. It takes no input, and nothing of it is in the game's memory.
+ namespace stats_line {
++#ifdef _UWP
++    std::atomic<int> on{ 1 }; // (shown from the start on the Xbox)
++#else
+     std::atomic<int> on{ 0 }; // the box is ticked (ultimate_menu.txt)
++#endif
+     ContextId ctx = ContextId::null();
+     Label* label = nullptr;
+     Element* tick = nullptr;
+diff --git a/src/src/game/ultimate_switch2.cpp b/src/src/game/ultimate_switch2.cpp
+index 633a0f3..c49fcff 100644
+--- a/src/src/game/ultimate_switch2.cpp
++++ b/src/src/game/ultimate_switch2.cpp
+@@ -10,7 +10,7 @@
+ // Each becomes an SDL controller, as ultimate_gamecube.cpp's do.
+ #include "ultimate_switch2.h"
+ 
+-#ifndef _WIN32
++#if !defined(_WIN32) || defined(_UWP) // (an Xbox app has no WinUSB)
+ void mpu_switch2::start() {}
+ void mpu_switch2::update() {}
+ void mpu_switch2::stop() {}
+diff --git a/src/src/game/ultimate_ui.cpp b/src/src/game/ultimate_ui.cpp
+index 6ee321f..681c49d 100644
+--- a/src/src/game/ultimate_ui.cpp
++++ b/src/src/game/ultimate_ui.cpp
+@@ -88,6 +88,9 @@ void mpu_settings_lab(int page); // tests: 0 the escape menu, 1 Mods, 2 Assign P
+ void mpu_request_reset();
+ extern const std::string version_string; // main.cpp
+ void mpu_restart(bool start_page); // main.cpp: this program ends and starts again
++#ifdef _UWP
++extern "C" bool mpu_uwp_ended_by_system(); // the app package's main.cpp: how the last run ended (true once)
++#endif
+ bool mpu_choose_rom(int game, const std::filesystem::path& file);
+ int mpu_vm_program();                       // ultimate_vm.cpp: which of MP1's and MP2's scenes is open
+ bool mpu_vm_minigame_played();
+@@ -1808,8 +1811,17 @@ namespace {
+         if (ec) return false;
+         const std::vector<SavedParty> all = saves_found();
+         for (size_t i = 5; i < all.size(); i++) std::filesystem::remove(all[i].file, ec);
++#ifdef _UWP
++        std::ofstream(saves_folder() / "playing.txt", std::ios::trunc) << save_now;
++#endif
+         return true;
+     }
++#ifdef _UWP
++    // The Xbox ends an app it has left in the background. If a party was being played then, the next time it goes on from the
++    // last turn saved, as from the Load Game page: playing.txt has its file's name from its first save to the title.
++    int goes_on = 0; // the title's frames until it does (0: it doesn't)
++    std::filesystem::path playing_file() { return saves_folder() / "playing.txt"; }
++#endif
+     const uint8_t* save_block(const SavedParty& s) { return s.data.data() + kSaveHead; }
+     int save_board(const SavedParty& s) { const uint8_t* b = save_block(s) + 4; return b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]; }
+     void answer_title(int a);
+@@ -2941,6 +2953,19 @@ extern "C" void mpu_ui_open(uint8_t* rdram, recomp_context* ctx) {
+         show_context(title_ctx, "");
+         stats_line::follow();
+         fprintf(stderr, "[ultimate-ui] title open\n");
++#ifdef _UWP
++        {
++            std::string name;
++            if (mpu_uwp_ended_by_system()) std::getline(std::ifstream(playing_file()), name);
++            if (!name.empty()) {
++                saved = saves_found();
++                for (size_t i = 0; i < saved.size(); i++) if (saved[i].file.filename().string() == name) save_pick = int(i), goes_on = 30;
++                fprintf(stderr, "[ultimate-ui] the party being played, %s, %s\n", name.c_str(), goes_on ? "goes on" : "isn't there");
++            }
++            std::error_code ec;
++            std::filesystem::remove(playing_file(), ec);
++        }
++#endif
+         if (!mpu_minigames_here()) mpu_helpers_start();
+         return;
+     }
+@@ -2983,6 +3008,12 @@ extern "C" void mpu_ui_poll(uint8_t* rdram, recomp_context* ctx) {
+         online::lab();
+         if (online::going) { _return<s32>(ctx, -1); return; } // (the next flush starts the game over into the match)
+     }
++#ifdef _UWP
++    if (goes_on > 0 && --goes_on == 0) {
++        std::lock_guard ui_lock{ ui_state_mutex };
++        answer_title(5000);
++    }
++#endif
+     int a = answer.load();
+     if (a != -1) {
+         answer = -1;
+@@ -3257,6 +3288,9 @@ extern "C" void mpu_save(uint8_t* rdram, recomp_context* ctx) {
+     for (int p = 0; p < 4; p++) chrs[p] = save_block(s)[32 + 0x68 + p * 0x38 + 3] & 7, worn_by[p] = s.data[8 + p] % 6, pads[p] = save_block(s)[32 + 0x68 + p * 0x38 + 2] & 3;
+     mpu_wear(chrs, worn_by, pads);
+     save_now = s.file.filename().string(); // it goes on in the same file
++#ifdef _UWP
++    std::ofstream(playing_file(), std::ios::trunc) << save_now;
++#endif
+     mpu_debug_set(false, 0, 0, 0);
+     ctx->r2 = 1;
+ }
+diff --git a/src/src/game/ultimate_update.cpp b/src/src/game/ultimate_update.cpp
+index c66e27e..5826fcd 100644
+--- a/src/src/game/ultimate_update.cpp
++++ b/src/src/game/ultimate_update.cpp
+@@ -30,8 +30,13 @@ extern const std::string version_string; // main.cpp
+ namespace fs = std::filesystem;
+ 
+ namespace {
+-    // <owner>/<name> of the GitHub page with the releases. Empty: there is none yet.
++    // <owner>/<name> of the GitHub page with the releases. Empty: there is none yet, or an Xbox app, whose files only the
++    // system changes, or a PC build that says so (MPU_NO_UPDATES), as an update puts the author's own program in its place.
++#if defined(_UWP) || defined(MPU_NO_UPDATES)
++    constexpr const char* kRepo = "";
++#else
+     constexpr const char* kRepo = "FuzzynessUK/MarioPartyUltimate";
++#endif
+     std::string repo() {
+         const char* lab = std::getenv("MPU_LAB_UPDATE_REPO"); // tests
+         return lab ? lab : kRepo;
+diff --git a/src/src/main/main.cpp b/src/src/main/main.cpp
+index 407b002..8d702e1 100644
+--- a/src/src/main/main.cpp
++++ b/src/src/main/main.cpp
+@@ -95,8 +95,9 @@ ultramodern::gfx_callbacks_t::gfx_data_t create_gfx() {
+     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+     SDL_SetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES, "0x057e/0x2069,0x057e/0x2073"); // ultimate_switch2.cpp reads them
+ 
+-    // Emscripten's SDL2 is built without haptics, and asking for them there fails the whole call, gamepads with it.
+-#ifdef __EMSCRIPTEN__
++    // Emscripten's SDL2 is built without haptics, and asking for them there fails the whole call, gamepads with it. The same
++    // goes for SDL2's Xbox build.
++#if defined(__EMSCRIPTEN__) || defined(_UWP)
+     const Uint32 sdl_subsystems = SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK;
+ #else
+     const Uint32 sdl_subsystems = SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_JOYSTICK | SDL_INIT_HAPTIC;
+@@ -180,7 +181,7 @@ ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::
+     SDL_SysWMinfo wmInfo;
+     SDL_VERSION(&wmInfo.version);
+     SDL_GetWindowWMInfo(window, &wmInfo);
+-#if defined(_WIN32)
++#if defined(_WIN32) && !defined(_UWP)
+     if (offscreen_window) {
+         HWND hw = wmInfo.info.win.window;
+         SetWindowLongPtrW(hw, GWL_EXSTYLE, GetWindowLongPtrW(hw, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+@@ -474,8 +475,13 @@ static bool starts_at_once() {
+ }
+ 
+ // The title screen's Game ROMs page: this program ends and starts again as it was started.
++#ifdef _UWP
++extern "C" bool mpu_uwp_restart(bool page); // the app package's main.cpp: the system starts an app again
++#endif
+ void mpu_restart(bool page) {
+-#ifdef _WIN32
++#ifdef _UWP
++    if (mpu_uwp_restart(page)) return;
++#elif defined(_WIN32)
+     std::wstring exe(32768, L'\0');
+     exe.resize(GetModuleFileNameW(nullptr, exe.data(), static_cast<DWORD>(exe.size())));
+     std::wstring line = GetCommandLineW();
+@@ -582,7 +588,11 @@ static bool test_get_input(int player_index, uint16_t* buttons_out, float* x_out
+     return ret;
+ }
+ 
++#ifdef _UWP
++int mpu_uwp_main(int argc, char** argv) { // the app package's main.cpp calls it
++#else
+ int main(int argc, char** argv) {
++#endif
+     for (int i = 1; i < argc; i++) {
+         if (strcmp(argv[i], "--offscreen") == 0) {
+             offscreen_window = true;

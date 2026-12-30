@@ -1,0 +1,70 @@
+# Nothing that belongs to the game ever goes in here. Blocked by extension, so it cannot slip in
+# by accident, and not as a substitute for reading NOTICE.md.
+
+# ROMs, and anything packed
+*.z64
+*.n64
+*.v64
+*.rom
+*.zip
+*.7z
+*.rar
+
+# what the recompiler makes of a ROM: it is the game's code, written another way
+RecompiledFuncs/
+RecompiledPatches/
+mp1_hvq.c
+ultimate_mp?_boards.h
+ultimate_mp3_paths.h
+vm_patches_mp?.inl
+
+# executables, debug info and packages
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.lib
+*.obj
+*.o
+*.a
+*.map
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.appxsym
+*.appxupload
+
+# signing certificates: yours is yours
+*.pfx
+*.p12
+*.cer
+*.snk
+*_TemporaryKey.*
+
+# saves and logs
+*.party
+*.sav
+*.log
+*.bin
+arranque*.txt
+ritmo*.txt
+salida.txt
+errores.txt
+
+# Python
+__pycache__/
+*.py[cod]
+
+# editors and OS
+.vs/
+.vscode/
+.idea/
+*.swp
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Your own images for the package (docs/ASSETS.md); no game art is distributed here.
+package/Mosaicos/

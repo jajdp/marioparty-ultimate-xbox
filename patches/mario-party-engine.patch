@@ -1,0 +1,40 @@
+mario-party-engine, what the Mario Party recompilations share, for the Xbox Series.
+
+- src/crash_report.cpp: out; the package's main.cpp writes down where it fell (LocalState\arranque.txt).
+- src/launcher_rom.cpp: an app has no command line to read a ROM's path from.
+
+diff --git a/src/crash_report.cpp b/src/crash_report.cpp
+index 3cbc011..a89c38f 100644
+--- a/src/crash_report.cpp
++++ b/src/crash_report.cpp
+@@ -26,7 +26,7 @@
+ 
+ #include "crash_report.h"
+ 
+-#if defined(_WIN32)
++#if defined(_WIN32) && !defined(_UWP) // (an Xbox app has no dbghelp nor MessageBox: its package writes its own)
+ 
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+diff --git a/src/launcher_rom.cpp b/src/launcher_rom.cpp
+index bb0d053..f4fd342 100644
+--- a/src/launcher_rom.cpp
++++ b/src/launcher_rom.cpp
+@@ -22,7 +22,7 @@
+ #include "librecomp/game.hpp"
+ #include "launcher_rom.h"
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) && !defined(_UWP) // (an Xbox app has no command line)
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN
+ #endif
+@@ -38,7 +38,7 @@ namespace {
+     // The path after --rom= or --rom, from the program's arguments (on Windows its wide command line).
+     std::optional<std::filesystem::path> rom_argument(int argc, char** argv) {
+         std::vector<std::filesystem::path> args;
+-#ifdef _WIN32
++#if defined(_WIN32) && !defined(_UWP) // (an Xbox app has no command line)
+         (void)argc;
+         (void)argv;
+         int count = 0;

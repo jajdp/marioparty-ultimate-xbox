@@ -1,0 +1,210 @@
+RecompFrontend, the menus, for the Xbox Series. It follows Daniel Worley's fork, RecompFrontend-dev (worleydl on GitHub).
+
+- recompui/src/util/file.cpp: files are chosen with the console's own picker, and what the game keeps goes to LocalState, which the
+  Device Portal shows.
+- recompui/src/composites/ui_mod_menu.cpp: no button to open a folder in the Explorer.
+- recompinput/src/input_events.cpp and its header, recompui/src/base/ui_state.cpp: (ours) A on a text field shows the console's
+  keyboard, and a USB one can type. Without it nothing could be written in the menus: no room's code, no name.
+
+diff --git a/recompinput/include/recompinput/input_events.h b/recompinput/include/recompinput/input_events.h
+index 5f4420f..e890e04 100644
+--- a/recompinput/include/recompinput/input_events.h
++++ b/recompinput/include/recompinput/input_events.h
+@@ -5,4 +5,8 @@
+ namespace recompinput {
+     void handle_events();
+     void purge_deferred_controller_profiles();
++#ifdef _UWP
++    // Shows the console's on-screen keyboard. From any thread.
++    void show_screen_keyboard();
++#endif
+ }
+diff --git a/recompinput/src/input_events.cpp b/recompinput/src/input_events.cpp
+index 56bbde8..249a17b 100644
+--- a/recompinput/src/input_events.cpp
++++ b/recompinput/src/input_events.cpp
+@@ -10,6 +10,10 @@
+ #include <vector>
+ #include <emscripten/html5.h>
+ #endif
++#ifdef _UWP
++#include <atomic>
++#include <cstdlib>
++#endif
+ 
+ static struct {
+     std::list<std::filesystem::path> files_dropped;
+@@ -354,14 +358,49 @@ bool sdl_event_filter(void* userdata, SDL_Event* event) {
+     return false;
+ }
+ 
++#ifdef _UWP
++static std::atomic<bool> screen_keyboard_wanted = false;
++
++void show_screen_keyboard() {
++    screen_keyboard_wanted = true;
++}
++
++// While the on-screen keyboard is there, the controller is typing on it: the menus behind must not move.
++static bool is_typing_on_screen(const SDL_Event& event) {
++    if (event.type != SDL_CONTROLLERBUTTONDOWN && (event.type != SDL_CONTROLLERAXISMOTION || std::abs(event.caxis.value) < 4000)) {
++        return false;
++    }
++    static SDL_Window* window = nullptr; // (it may lose the focus to the keyboard)
++    if (SDL_Window* focused = SDL_GetKeyboardFocus(); focused != nullptr) {
++        window = focused;
++    }
++    return SDL_IsScreenKeyboardShown(window);
++}
++#endif
++
+ void handle_events() {
+     SDL_Event cur_event;
+     static bool started = false;
+     static bool exited = false;
++#ifdef _UWP
++    // SDL sends no typed text where there is an on-screen keyboard until SDL_StartTextInput, which shows it. With these events
++    // on, a USB keyboard types without it. It has to be shown from this thread, the window's own.
++    if (!started) {
++        SDL_EventState(SDL_TEXTINPUT, SDL_ENABLE);
++    }
++    if (screen_keyboard_wanted.exchange(false)) {
++        SDL_StartTextInput();
++    }
++#endif
+ #ifdef __EMSCRIPTEN__
+     web_watch_pointer_lock();
+ #endif
+     while (SDL_PollEvent(&cur_event) && !exited) {
++#ifdef _UWP
++        if (is_typing_on_screen(cur_event)) {
++            continue;
++        }
++#endif
+         exited = sdl_event_filter(nullptr, &cur_event);
+ 
+         bool has_mouse_sensitivity = recompui::config::general::has_mouse_sensitivity_option();
+diff --git a/recompui/src/base/ui_state.cpp b/recompui/src/base/ui_state.cpp
+index fffd27e..eead92e 100644
+--- a/recompui/src/base/ui_state.cpp
++++ b/recompui/src/base/ui_state.cpp
+@@ -23,6 +23,9 @@
+ #include "recompinput/recompinput.h"
+ #include "recompinput/profiles.h"
+ #include "recompinput/input_binding.h"
++#ifdef _UWP
++#include "recompinput/input_events.h"
++#endif
+ 
+ #include "librecomp/game.hpp"
+ 
+@@ -856,6 +859,15 @@ void draw_hook(plume::RenderCommandList* command_list, plume::RenderFramebuffer*
+                 
+             case SDL_EventType::SDL_CONTROLLERBUTTONDOWN: {
+                 int sdl_key = cont_button_to_key(cur_event.cbutton);
++#ifdef _UWP
++                // The button that chooses, on a text field: the keyboard to type in it.
++                if (context_capturing_input && sdl_key == SDLK_RETURN) {
++                    const Rml::Element* field = ui_state->context->GetFocusElement();
++                    if (field != nullptr && field->GetTagName() == "input") {
++                        recompinput::show_screen_keyboard();
++                    }
++                }
++#endif
+                 if (context_capturing_input && sdl_key) {
+                     ui_state->context->ProcessKeyDown(convert_sdl_to_rml(sdl_key), 0);
+                     latest_controller_key_pressed = sdl_key;
+diff --git a/recompui/src/composites/ui_mod_menu.cpp b/recompui/src/composites/ui_mod_menu.cpp
+index 4683572..1600575 100644
+--- a/recompui/src/composites/ui_mod_menu.cpp
++++ b/recompui/src/composites/ui_mod_menu.cpp
+@@ -732,8 +732,10 @@ ModMenu::ModMenu(ResourceId rid, Element *parent) : Element(rid, parent) {
+             refresh_button = context.create_element<IconButton>(footer_container, "icons/Reset.svg", recompui::ButtonStyle::Secondary, recompui::IconButtonSize::XLarge);
+             refresh_button->add_pressed_callback([this](){ refresh_mods(true); });
+ 
++#ifndef _UWP
+             mods_folder_button = context.create_element<Button>(footer_container, "Open Mods Folder", recompui::ButtonStyle::Tertiary);
+             mods_folder_button->add_pressed_callback([this](){ open_mods_folder(); });
++#endif
+         } // footer_container
+     } // this
+     
+diff --git a/recompui/src/util/file.cpp b/recompui/src/util/file.cpp
+index 098d3d1..ec01752 100644
+--- a/recompui/src/util/file.cpp
++++ b/recompui/src/util/file.cpp
+@@ -1,6 +1,10 @@
+ #include "file.h"
+ 
+ #include <SDL.h>
++#ifdef _UWP
++// The app's data folder (LocalState), in UTF-8, which the package's main.cpp writes before the game starts. Empty: not used.
++extern "C" char recompui_uwp_data_path[512] = {};
++#endif
+ #ifndef __EMSCRIPTEN__
+ #include "nfd.h"
+ #endif
+@@ -27,6 +31,12 @@
+ #include <emscripten/threading.h>
+ #endif
+ 
++#ifdef _UWP
++#include <functional>
++extern "C" __declspec(dllimport) void uwp_PickAFile(std::function <void(const char* path)>);
++extern "C" __declspec(dllimport) void uwp_PickMultipleFiles(std::function<void(const std::list<std::filesystem::path>)> callback);
++#endif
++
+ namespace recompui {
+ #if defined(__EMSCRIPTEN__)
+     // A browser has no file dialogs, only the page's file picker (an <input type="file">), and it hands over a file's
+@@ -131,6 +141,7 @@ namespace recompui {
+     }
+ #else
+     static void perform_file_dialog_operation(const std::function<void(bool, const std::filesystem::path&)>& callback) {
++#ifndef _UWP
+         nfdnchar_t* native_path = nullptr;
+         nfdresult_t result = NFD_OpenDialogN(&native_path, nullptr, 0, nullptr);
+ 
+@@ -143,9 +154,19 @@ namespace recompui {
+         }
+ 
+         callback(success, path);
++#else
++        uwp_PickAFile([callback](const char* path) {
++            std::filesystem::path filepath;
++            if (path) {
++                filepath = std::filesystem::path(path);
++            }
++            callback(path, filepath);
++        });
++#endif
+     }
+ 
+     static void perform_file_dialog_operation_multiple(const std::function<void(bool, const std::list<std::filesystem::path>&)>& callback) {
++#ifndef _UWP
+         const nfdpathset_t* native_paths = nullptr;
+         nfdresult_t result = NFD_OpenDialogMultipleN(&native_paths, nullptr, 0, nullptr);
+ 
+@@ -166,10 +187,22 @@ namespace recompui {
+         }
+ 
+         callback(success, paths);
++#else
++        uwp_PickMultipleFiles([callback](const std::list<std::filesystem::path> paths){
++            callback(paths.size() > 0, paths);
++        });
++#endif
+     }
+ #endif
+ 
+     std::filesystem::path file::get_app_folder_path() {
++#if defined(_UWP)
++        // Neither way below serves an Xbox app: FOLDERID_LocalAppData is a folder the Device Portal doesn't show, so no ROM
++        // could be put there, and the working folder can be the installation's, which is read-only.
++        if (recompui_uwp_data_path[0] != '\0') {
++            return std::filesystem::path{ recompui_uwp_data_path };
++        }
++#endif
+         // directly check for portable.txt (windows and native linux binary)
+         if (std::filesystem::exists("portable.txt")) {
+             return std::filesystem::current_path();
