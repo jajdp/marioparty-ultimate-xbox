@@ -1,0 +1,55 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Mario Party 3",
+  "wikidata": "Q743187",
+  "system": "N64",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "serial": "NUS-NMVE-USA",
+    "sha1": "6beb80ff822b96bcf85dcdb512e8b2b7969d8259",
+    "crc32": "b7445ddc",
+    "size": 33554432
+  },
+  "project": "Mario Party Ultimate for Xbox (UWP port)",
+  "status": "in-progress",
+  "targets": [
+    "Xbox Series"
+  ],
+  "toolchain": [
+    "N64recomp",
+    "Rt64"
+  ],
+  "approach": "UWP port of Mario Party Ultimate, which joins in one the three games recompiled with N64Recomp; it draws with RT64.",
+  "started": "2026-12-29",
+  "maintainers": [
+    {
+      "name": "jajdp",
+      "link": "https://github.com/jajdp"
+    }
+  ],
+  "links": [
+    {
+      "label": "Original project",
+      "url": "https://github.com/FuzzynessUK/MarioPartyUltimate"
+    },
+    {
+      "label": "Recompilations it builds on",
+      "url": "https://github.com/n64hub/mario-party-engine"
+    }
+  ],
+  "help": [
+    "Play it with a controller and report how it went",
+    "Check the sound on the console",
+    "Test a game over the internet"
+  ],
+  "tags": [
+    "xbox",
+    "uwp",
+    "dev-mode",
+    "party",
+    "60fps",
+    "1080p"
+  ],
+  "notes": "This is a port: Mario Party Ultimate is by FuzzynessUK, on top of n64hub's recompilations. It puts Mario Party 1, 2 and 3 together in one game, and you need all three cartridges. This repository has what the Xbox needs, as a recipe to build it, with no executables. On Series X and Series S it runs at 60 FPS at 1080p, and the computer players went through the 156 multiplayer minigames on their own. Still to do: play it with a controller, and test the sound and online play."
+}
