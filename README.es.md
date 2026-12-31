@@ -14,8 +14,8 @@ No es un emulador. Es el programa de su autor, compilado para la consola. Va a 6
 ## En qué consola se probó
 
 **En una Xbox Series X y en una Xbox Series S**, las dos en modo desarrollador. El juego sabe jugar solo, con cuatro jugadores de la máquina, y
-así pasó en las consolas por los 156 minijuegos de varios jugadores y por partidas en tableros de los tres juegos. **Todavía no lo ha jugado
-nadie con un mando.** Lo que está probado y lo que no, en [cómo se verificó](docs/HOW-IT-WORKS.es.md#cómo-se-verificó).
+así pasó en las consolas por los 156 minijuegos de varios jugadores y por partidas en tableros de los tres juegos. **También se ha jugado con un
+mando, en la Series S, y va bien.** Lo que está probado y lo que no, en [cómo se verificó](docs/HOW-IT-WORKS.es.md#cómo-se-verificó).
 
 Si lo juegas, [di aquí cómo te ha ido](https://github.com/jajdp/marioparty-ultimate-xbox/issues).
 
@@ -59,7 +59,8 @@ Esto es lo que costó tiempo. La receta ya se ocupa de todo:
 | 9 | Cambiar de ROM pide volver a empezar, y el juego se queda cerrado | Un programa de la consola no puede abrirse a sí mismo: se le pide al sistema |
 | 10 | Al jugar por internet, los de PC son «otra versión» | El juego compara sus correcciones compiladas. Con el mismo compilador que usa su autor salen iguales, byte a byte |
 | 11 | En los menús no se puede escribir, ni el código de una sala ni un nombre | El juego nunca pide el teclado de la consola. Ahora sale al pulsar **A** sobre el campo, y también vale un teclado USB |
-| 12 | El paquete no cabe, aunque hay sitio | La primera instalación pasa por una zona pequeña de la consola. Entra primero un paquete mínimo, y el de verdad después, como actualización |
+| 12 | En los menús, abajo se va de lado, arriba vuelve al primer botón, o no se ve ninguno elegido | Es un fallo del propio juego, también en un PC: medía entre bordes contrarios de los botones, no movía las listas y dejaba el foco en la página anterior. Ahora va al botón que está ahí |
+| 13 | El paquete no cabe, aunque hay sitio | La primera instalación pasa por una zona pequeña de la consola. Entra primero un paquete mínimo, y el de verdad después, como actualización |
 
 [HOW-IT-WORKS.es.md](docs/HOW-IT-WORKS.es.md) tiene el detalle.
 

@@ -14,8 +14,9 @@ It is not an emulator. It is its author's own program, built for the console. It
 ## Which console it was tested on
 
 **On an Xbox Series X and on an Xbox Series S**, both in Developer Mode. The game can play by itself, with four players of its own, and that is
-how, on the consoles, it went through all 156 minigames for several players and through parties on boards of the three games. **Nobody has played
-it with a controller yet.** What is tested and what is not is in [how it was checked](docs/HOW-IT-WORKS.md#how-it-was-checked).
+how, on the consoles, it went through all 156 minigames for several players and through parties on boards of the three games. **It has also been
+played with a controller, on the Series S, and it works well.** What is tested and what is not is in
+[how it was checked](docs/HOW-IT-WORKS.md#how-it-was-checked).
 
 If you play it, [say here how it went](https://github.com/jajdp/marioparty-ultimate-xbox/issues).
 
@@ -59,7 +60,8 @@ This is what took the time. The recipe already takes care of all of it:
 | 9 | Changing a ROM asks to start again, and the game stays closed | A program on the console cannot open itself: the system is asked to |
 | 10 | Playing online, the ones on a PC are “another version” | The game compares its corrections once compiled. With the same compiler its author uses they come out the same, byte by byte |
 | 11 | Nothing can be typed in the menus, neither a room's code nor a name | The game never asks for the console's keyboard. Now it comes up when you press **A** on the field, and a USB keyboard works too |
-| 12 | The package does not fit, though there is room | The first installation goes through a small part of the console. A minimal package goes in first, and the real one after it, as an update |
+| 12 | In the menus, down goes sideways, up goes back to the first button, or no button looks chosen | The game's own fault, on a PC too: it measured between the wrong edges of the buttons, did not scroll the lists, and left the focus on the page before. Now it goes to the button that is there |
+| 13 | The package does not fit, though there is room | The first installation goes through a small part of the console. A minimal package goes in first, and the real one after it, as an update |
 
 [HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) has the detail.
 

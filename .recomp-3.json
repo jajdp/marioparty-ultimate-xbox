@@ -12,7 +12,7 @@
     "size": 33554432
   },
   "project": "Mario Party Ultimate for Xbox (UWP port)",
-  "status": "in-progress",
+  "status": "playable",
   "targets": [
     "Xbox Series"
   ],
@@ -39,8 +39,7 @@
     }
   ],
   "help": [
-    "Play it with a controller and report how it went",
-    "Check the sound on the console",
+    "Play a whole party with a controller and report how it went",
     "Test a game over the internet"
   ],
   "tags": [
@@ -51,5 +50,5 @@
     "60fps",
     "1080p"
   ],
-  "notes": "This is a port: Mario Party Ultimate is by FuzzynessUK, on top of n64hub's recompilations. It puts Mario Party 1, 2 and 3 together in one game, and you need all three cartridges. This repository has what the Xbox needs, as a recipe to build it, with no executables. On Series X and Series S it runs at 60 FPS at 1080p, and the computer players went through the 156 multiplayer minigames on their own. Still to do: play it with a controller, and test the sound and online play."
+  "notes": "This is a port: Mario Party Ultimate is by FuzzynessUK, on top of n64hub's recompilations. It puts Mario Party 1, 2 and 3 together in one game, and you need all three cartridges. This repository has what the Xbox needs, as a recipe to build it, with no executables. On Series X and Series S it runs at 60 FPS at 1080p, and the computer players went through the 156 multiplayer minigames on their own. On a Series S it has been played with a controller, and it works well. Still to do: a whole party played by people, and test online play."
 }

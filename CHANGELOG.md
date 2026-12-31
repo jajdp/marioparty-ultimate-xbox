@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.2 — 2026-12-30
+
+The menus go where you press. Nothing else changes in the game.
+
+- **Up, down, left and right go to the button that is there.** In the list of **Free Play**, down went to the next column and back, and up, out of the
+  list, to the first button of the row above.
+- **The list scrolls with what is chosen.** From the sixth row on, there was no seeing which one it was.
+- **When a page opens, its first button is already chosen.** The first presses were spent on the page before, out of sight.
+
+It was found playing the game with a controller, on a Series S, and it has been played there again with this version: the menus and the game work
+well. The fault comes from the game itself, and happens on a PC too. To put this on, [update](docs/INSTALL.md#9-updating-it-or-removing-it): the
+ROMs, the saves and the settings stay.
+
 ## 1.0.1 — 2026-12-30
 
 The guide had a step missing. The game, its patches and the package are the same as in 1.0.0.

@@ -84,6 +84,23 @@ a lado del tablero. En un PC no pasa.
 Los dos puntos van ahora a 0/16 y a 4/16, con la misma distancia entre ellos. En la misma escena, las motas pasaron de unas 1.300 a 25, las mismas que
 en un PC, que son del dibujo. Con **4X** en **Options** → **Graphics** pasaba lo mismo, por 1/16, y está corregido igual.
 
+## El foco de los menús
+
+RecompFrontend decide por su cuenta qué botón viene después, según dónde está cada uno en la pantalla. En **Free Play**, al elegir un minijuego, eso
+fallaba de cuatro maneras. Son del propio juego, también en un PC, así que el cambio no es solo para la consola:
+
+| Qué pasaba | Por qué | Ahora |
+|---|---|---|
+| Abajo se iba en diagonal, a la columna de al lado, y a la siguiente volvía | La distancia se medía entre bordes contrarios: dos botones de la misma columna salían a 444, su ancho, y el de la columna de al lado, a 12 | Los que comparten columna están a cero: va a la fila siguiente, al de debajo |
+| Arriba, al salir de la lista, iba al primer botón de la fila de encima | Al entrar en otra fila, todos salían a la misma distancia, y ganaba el primero | Va al que está en línea |
+| Desde la sexta fila no se veía lo elegido | Nada movía la lista | La lista va con él |
+| Al abrir una página no había ningún botón encendido, y las primeras pulsaciones no hacían nada | El foco se quedaba en la página anterior, ya escondida | Pasa al primer botón de la página, en cuanto se suelta el que la abrió |
+
+Pulsando al azar en esa lista, 519 de 1.076 movimientos iban antes al botón que no era; ahora, ninguno de 1.318.
+
+Espera a que se suelte el botón porque, pulsado, se repite veinte veces por segundo: elegiría también en la página nueva. Las correcciones del
+juego no se tocan, así que en línea sigue siendo la misma versión.
+
 ## Jugar por internet
 
 Funciona, también entre una Xbox y un PC. Se probó entre una Series X y el programa para Windows compilado con este mismo código, dentro de una red
@@ -155,8 +172,9 @@ El juego trae las suyas para jugar solo: `tools/boards.ps1` y `tools/sweep.ps1`,
 ## Cómo se verificó
 
 **La receta.** Se siguió la guía desde una carpeta vacía, con la PowerShell que trae Windows, y también lo de actualizar. El paquete que salió se
-instaló en una Series S, primero la semilla y después el juego; se abrió, se jugó solo, y se quitó. El programa es el mismo que se probó antes en las
-dos consolas: en los mapas del enlazador, sus 45.094 símbolos de código tienen el mismo nombre y están en el mismo sitio.
+instaló en una Series S, primero la semilla y después el juego; se abrió, se jugó solo, y se quitó. Con esta versión se siguió otra vez, hasta el
+paquete. El programa es el mismo que se ha jugado en las consolas: en los mapas del enlazador, sus 45.096 símbolos de código tienen el mismo nombre y
+están en el mismo sitio.
 
 **El juego**, con cuatro jugadores de la máquina y las opciones que su autor usa para sus propias pruebas, a velocidad normal:
 
@@ -167,12 +185,16 @@ dos consolas: en los mapas del enlazador, sus 45.094 símbolos de código tienen
 | Partidas | Once minutos en un tablero de cada juego, en las dos consolas, con sus minijuegos; y en la Series S, además, una partida corta de cada juego hasta la tabla final |
 | El primer arranque | Sin las ROM: enseña la página que las pide, y **Choose ROM** abre el selector de la consola. Hasta que no se abre una vez no hay carpeta donde subirlas; con las tres en su sitio y abierto de nuevo, el menú |
 | Las rayas que dejaba el suavizado ([más arriba](#el-suavizado-de-bordes)) | Ninguna en 529 fotos a 1080p, de 98 minijuegos y de tres tableros |
-| Los menús | 17 páginas |
+| Los menús | 17 páginas. Al elegir minijuego, abajo, arriba y a los lados, dieciocho filas y de vuelta, en las dos consolas; y en un PC, unas 25.000 pulsaciones al azar en 33 de los menús: ninguna fue al botón que no era, y el elegido se vio siempre |
 | Escribir | Al pulsar **A** sobre el campo sale el teclado de la consola, y lo escrito se queda |
 | Salir con el botón Xbox | A mitad de una partida, y de vuelta desde la guía a los diez minutos: sigue donde estaba |
 | Volver a la partida | Cerrado desde el portal, que para el juego es lo mismo que si lo cierra la consola, y también abierto como lo abre Dev Home mientras estaba detenido: sigue por el último turno. Con **Restart Now**, el menú |
 | En línea | Contra un PC, dentro de casa: [más arriba](#jugar-por-internet) |
 | Actualizar | Un paquete con la versión más alta, instalado encima: las ROM, las partidas y los ajustes se quedan |
 
-**Sin probar en la consola:** un mando de verdad, el sonido oído por una persona, jugar en línea por internet, la contrarreloj, elegir una
-ROM a mano, los mods y cerrar el juego desde la guía.
+**Con un mando** lo ha jugado una persona en la Series S, y va bien. Así salió el fallo de [los menús](#el-foco-de-los-menús), y al jugarlo otra vez
+con esta versión van a donde deben.
+
+**Sin probar en la consola:** una partida entera jugada por personas, varios mandos de verdad a la vez, el sonido comparado con el del juego de PC,
+jugar en línea por internet, la contrarreloj, elegir una ROM a mano, los mods y cerrar el juego desde la guía. Tampoco, en la Series X, un mando de
+verdad.

@@ -26,7 +26,7 @@ Los parches necesitan las líneas de alrededor para encontrar su sitio, y alguna
 | `patches/juego.patch` | 19 y 234, en 11 archivos | 135 | [Mario Party Ultimate](https://github.com/FuzzynessUK/MarioPartyUltimate), de Fuzzyness. Lo añadido es nuestro | GPL-3.0 |
 | `patches/mario-party-engine.patch` | 3 y 18, en 2 archivos | 3 | [mario-party-engine](https://github.com/n64hub/mario-party-engine), de n64hub. Lo añadido es nuestro | GPL-3.0 |
 | `patches/N64ModernRuntime.patch` | 0 y 18, en 2 archivos | 12 | [N64ModernRuntime](https://github.com/N64Recomp/N64ModernRuntime). Lo añadido sigue la versión de Daniel Worley | GPL-3.0 |
-| `patches/RecompFrontend.patch` | 0 y 81, en 5 archivos | 90 | [RecompFrontend](https://github.com/N64Recomp/RecompFrontend). Lo añadido sigue la versión de Daniel Worley, menos lo del teclado, que es nuestro | GPL-3.0 |
+| `patches/RecompFrontend.patch` | 53 y 159, en 6 archivos | 216 | [RecompFrontend](https://github.com/N64Recomp/RecompFrontend). Lo añadido sigue la versión de Daniel Worley, menos lo del teclado y el foco de los menús, que es nuestro | GPL-3.0 |
 | `patches/rt64.patch` | 46 y 222, en 10 archivos | 174 | [RT64](https://github.com/rt64/rt64). Casi todo lo añadido es de Daniel Worley; el parche dice qué tres cosas son nuestras | MIT |
 | `patches/plume.patch` | 2 y 46, en 1 archivo | 27 | [plume](https://github.com/renderbag/plume). Lo añadido es de Daniel Worley | MIT |
 | `tools/construir.py` | — | 3 | Las opciones con las que se compilan las correcciones del juego, de su `Makefile` | GPL-3.0 |

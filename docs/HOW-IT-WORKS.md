@@ -85,6 +85,23 @@ line right across the board. It does not happen on a PC.
 The two points are now at 0/16 and 4/16, the same distance apart. In the same scene, the specks went from about 1,300 to 25, the same as on a PC,
 which belong to the drawing. With **4X** in **Options** → **Graphics** the same happened, by 1/16, and it is fixed in the same way.
 
+## The focus of the menus
+
+RecompFrontend decides by itself which button comes next, from where each one is on the screen. In **Free Play**, choosing a minigame, that went
+wrong in four ways. They are the game's own, on a PC too, so the change is not only for the console:
+
+| What happened | Why | Now |
+|---|---|---|
+| Down went diagonally, to the next column, and the next one came back | The distance was measured between opposite edges: two buttons in the same column came out 444 apart, their width, and the one in the next column, 12 | Those that share a column are at zero: it goes to the next row, to the one below |
+| Up, out of the list, went to the first button of the row above | Going into another row, they all came out at the same distance, and the first one won | It goes to the one in line |
+| From the sixth row on, what was chosen could not be seen | Nothing scrolled the list | The list goes with it |
+| When a page opened no button was lit, and the first presses did nothing | The focus stayed on the page before, already hidden | It goes to the first button of the page, once the one that opened it is let go |
+
+Pressing at random in that list, 519 of 1,076 moves went to the wrong button before; now, none of 1,318.
+
+It waits for the button to be let go because, held down, it repeats twenty times a second: it would choose on the new page too. The corrections of
+the game are not touched, so online it is still the same version.
+
 ## Playing online
 
 It works, between an Xbox and a PC too. It was tried between a Series X and the Windows program built from this same code, inside one home network
@@ -158,8 +175,9 @@ The game brings its own for playing by itself: `tools/boards.ps1` and `tools/swe
 ## How it was checked
 
 **The recipe.** The guide was followed from an empty folder, with the PowerShell that comes with Windows, and so was the part about updating. The package
-that came out was installed on a Series S, the seed first and then the game; it was opened, it played by itself, and it was removed. The program is
-the same one that was tested before on both consoles: in the linker's maps, its 45,094 code symbols have the same name and are in the same place.
+that came out was installed on a Series S, the seed first and then the game; it was opened, it played by itself, and it was removed. With this
+version it was followed again, up to the package. The program is the same one that has been played on the consoles: in the linker's maps, its 45,096
+code symbols have the same name and are in the same place.
 
 **The game**, with four players of its own and the options its author uses for testing it, at normal speed:
 
@@ -170,12 +188,15 @@ the same one that was tested before on both consoles: in the linker's maps, its 
 | Parties | Eleven minutes on a board of each game, on both consoles, with their minigames; and on the Series S, also, a short party of each game through to the final table |
 | The first start | Without the ROMs: it shows the page that asks for them, and **Choose ROM** opens the console's own picker. Until it is opened once, there is no folder to upload them to; with the three in their place and opened again, the menu |
 | The lines the antialiasing used to leave ([further up](#the-antialiasing)) | None in 529 photos at 1080p, of 98 minigames and of three boards |
-| The menus | 17 pages |
+| The menus | 17 pages. Choosing a minigame, down, up and sideways, eighteen rows and back, on both consoles; and on a PC, some 25,000 presses at random in 33 of the menus: none went to the wrong button, and the chosen one was always in sight |
 | Typing | Pressing **A** on the field brings up the console's keyboard, and what is typed stays |
 | Leaving with the Xbox button | In the middle of a party, and back from the guide after ten minutes: it goes on where it was |
 | Going back to the party | Closed from the portal, which for the game is the same as the console closing it, and also opened the way Dev Home does while it was stopped: it goes on from the last turn. With **Restart Now**, the menu |
 | Online | Against a PC, inside one home network: [further up](#playing-online) |
 | Updating | A package with a higher version, installed on top: the ROMs, the saves and the settings stay |
 
-**Not tested on the console:** a real controller, the sound heard by a person, playing online over the internet, the speedrun, choosing a ROM by hand, mods, and
-closing the game from the guide.
+**With a controller**, one person has played it on the Series S, and it works well. That is how the fault in [the menus](#the-focus-of-the-menus)
+came up, and played again with this version, they go where they should.
+
+**Not tested on the console:** a whole party played by people, several real controllers at once, the sound compared with the PC game's, playing online
+over the internet, the speedrun, choosing a ROM by hand, mods, and closing the game from the guide. Nor, on the Series X, a real controller.
